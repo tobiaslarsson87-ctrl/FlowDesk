@@ -1,2 +1,4 @@
 # FlowDesk
-My examination project
+- Examination Project
+- Utilization of Vaadin
+- Practising solo SCRUM development
