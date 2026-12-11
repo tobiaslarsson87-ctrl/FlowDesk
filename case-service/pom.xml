@@ -30,7 +30,7 @@
 		<java.version>25</java.version>
 	</properties>
 	<dependencies>
-		<!-- Spring Boot BASE -->
+		<!-- H2 web console for inspecting the local database -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-h2console</artifactId>
@@ -55,7 +55,7 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-webmvc</artifactId>
 		</dependency>
-		<!-- H2 Database, may use for local tests, may use for security configs -->
+		<!-- In-memory database for local development and tests -->
 		<dependency>
 			<groupId>com.h2database</groupId>
 			<artifactId>h2</artifactId>
@@ -73,19 +73,19 @@
 			<artifactId>spring-boot-starter-actuator-test</artifactId>
 			<scope>test</scope>
 		</dependency>
-		<!-- For Tests -->
+		<!-- @DataJpaTest: repository tests -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-data-jpa-test</artifactId>
 			<scope>test</scope>
 		</dependency>
-		<!-- For Tests -->
+		<!-- Tests for validation constraints -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-validation-test</artifactId>
 			<scope>test</scope>
 		</dependency>
-		<!-- For MOCKS -->
+		<!-- @WebMvcTest and MockMvc: controller tests -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-webmvc-test</artifactId>
