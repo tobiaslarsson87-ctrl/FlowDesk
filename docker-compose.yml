@@ -1,0 +1,63 @@
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./docker/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  case-service:
+    build: ./case-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/case_db
+      SPRING_DATASOURCE_USERNAME: ${DB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "8081:8081"
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  analytics-service:
+    build: ./analytics-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/analytics_db
+      SPRING_DATASOURCE_USERNAME: ${DB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      CASE_SERVICE_URL: http://case-service:8081
+    ports:
+      - "8082:8082"
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  llm-service:
+    build: ./llm-service
+    environment:
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY}
+    ports:
+      - "8083:8083"
+
+  flowdesk-ui:
+    build: ./flowdesk-ui
+    environment:
+      CASE_SERVICE_URL: http://case-service:8081
+      ANALYTICS_SERVICE_URL: http://analytics-service:8082
+      LLM_SERVICE_URL: http://llm-service:8083
+    ports:
+      - "8080:8080"
+    depends_on:
+      - case-service
+      - analytics-service
+      - llm-service
+
+volumes:
+  mysql-data:
