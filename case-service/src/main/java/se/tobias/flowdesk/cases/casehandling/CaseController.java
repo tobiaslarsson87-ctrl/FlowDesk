@@ -1,12 +1,12 @@
 package se.tobias.flowdesk.cases.casehandling;
+import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PagedModel;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
 import se.tobias.flowdesk.cases.casehandling.dto.CaseResponse;
+import se.tobias.flowdesk.cases.casehandling.dto.CreateCaseRequest;
 
 @RestController
 @RequestMapping("/api/v1/cases")
@@ -26,5 +26,11 @@ public class CaseController {
     @GetMapping("/{id}")
     public CaseResponse findById(@PathVariable Long id) {
         return caseService.findById(id);
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public CaseResponse create(@Valid @RequestBody CreateCaseRequest request) {
+        return caseService.create(request);
     }
 }
