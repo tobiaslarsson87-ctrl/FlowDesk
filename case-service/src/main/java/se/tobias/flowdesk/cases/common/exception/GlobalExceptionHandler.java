@@ -6,17 +6,28 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import se.tobias.flowdesk.cases.casehandling.CaseNotFoundException;
+import se.tobias.flowdesk.cases.casehandling.CaseTypeNotFoundException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
     private static final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler(CaseNotFoundException.class)
-    public ProblemDetail handleCaseNotFoun(CaseNotFoundException e) {
+    public ProblemDetail handleCaseNotFound(CaseNotFoundException e) {
         logger.warn(e.getMessage());
 
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
         problem.setProperty("CaseId", e.getCaseId());
+
+        return problem;
+    }
+
+    @ExceptionHandler(CaseTypeNotFoundException.class)
+    public ProblemDetail handleCaseTypeNotFound(CaseTypeNotFoundException e) {
+        logger.warn(e.getMessage());
+
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, e.getMessage());
+        problem.setProperty("CaseTypeId", e.getCaseId());
 
         return problem;
     }
