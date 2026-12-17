@@ -7,14 +7,19 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import se.tobias.flowdesk.cases.casehandling.dto.CaseResponse;
 import se.tobias.flowdesk.cases.casehandling.dto.CreateCaseRequest;
+import se.tobias.flowdesk.cases.history.HistoryEntryService;
+import se.tobias.flowdesk.cases.history.dto.HistoryEntryResponse;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/cases")
 public class CaseController {
     private final CaseService caseService;
+    private final HistoryEntryService historyEntryService;
 
-    public CaseController(CaseService caseService) {
+    public CaseController(CaseService caseService, HistoryEntryService historyEntryService) {
         this.caseService = caseService;
+        this.historyEntryService = historyEntryService;
     }
 
     @GetMapping
@@ -26,6 +31,11 @@ public class CaseController {
     @GetMapping("/{id}")
     public CaseResponse findById(@PathVariable Long id) {
         return caseService.findById(id);
+    }
+
+    @GetMapping("/{id}/history")
+    public List<HistoryEntryResponse> showHistory(@PathVariable Long id) {
+        return historyEntryService.findHistoryForCaseWithId(id);
     }
 
     @PostMapping
