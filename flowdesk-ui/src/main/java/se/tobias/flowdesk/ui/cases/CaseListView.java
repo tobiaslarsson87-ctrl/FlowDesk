@@ -1,9 +1,16 @@
 package se.tobias.flowdesk.ui.cases;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.combobox.ComboBox;
+import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.H2;
+import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.textfield.TextArea;
+import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import org.springframework.web.client.HttpClientErrorException;
 import java.util.List;
 
 //LEARNING Vaadin: help from claude
@@ -27,8 +34,66 @@ public class CaseListView extends VerticalLayout {
         // 3. Put the rows in the grid
         grid.setItems(cases);
 
+        // Dropdown with case types from case-service
+        ComboBox<CaseTypeRep> caseTypeField = new ComboBox<>("Case type");
+        caseTypeField.setItems(caseClient.findAllCaseTypes());
+        caseTypeField.setItemLabelGenerator(CaseTypeRep::name);
+
+        // Text fields for the new case
+        TextField titleField = new TextField("Title");
+        titleField.setRequired(true);
+        titleField.setMaxLength(255);
+
+        TextArea descriptionField = new TextArea("Description");
+        descriptionField.setMaxLength(2000);
+
+        caseTypeField.setRequired(true);
+
+        // 6. Save button – sends the form to case-service
+        Button saveButton = new Button("Create case");
+        saveButton.setDisableOnClick(true);   // prevents double clicks while saving
+
+        saveButton.addClickListener(click -> {
+            try {
+                CaseTypeRep selectedType = caseTypeField.getValue();
+                if (selectedType == null) {
+                    Notification.show("Please select a case type", 3000, Notification.Position.TOP_CENTER);
+                    return;
+                }
+
+                CreateCaseRep request = new CreateCaseRep(
+                        titleField.getValue(),
+                        descriptionField.getValue(),
+                        selectedType.id()
+                );
+
+                CaseRep created = caseClient.create(request);
+
+                // Refresh the grid so the new case shows up
+                PageRep refreshed = caseClient.findAll(0, 50);
+                grid.setItems(refreshed.content());
+
+                // Clear the form for the next case
+                titleField.clear();
+                descriptionField.clear();
+                caseTypeField.clear();
+
+                Notification.show("Case " + created.id() + " created", 3000, Notification.Position.TOP_CENTER);
+
+            } catch (HttpClientErrorException e) {
+                // case-service answered with 4xx, e.g. 400 for an empty title
+                Notification.show("Could not create case: " + e.getStatusText(), 5000, Notification.Position.TOP_CENTER);
+
+            } finally {
+                saveButton.setEnabled(true);   // re-enable the button whatever happened
+            }
+        });
+
+        // Group the fields into a form
+        FormLayout form = new FormLayout(titleField, descriptionField, caseTypeField, saveButton);
+
         // 4. Add the heading and the grid to the page
-        add(new H2("Cases"), grid);
+        add(new H2("Cases"), form, grid);
         setSizeFull();
     }
 }

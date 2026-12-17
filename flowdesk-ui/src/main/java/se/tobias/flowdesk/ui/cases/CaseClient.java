@@ -1,13 +1,16 @@
 package se.tobias.flowdesk.ui.cases;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+import java.util.List;
 
+//methods here mirrors methods from case-service controllers
 @Component
 public class CaseClient {
     private final RestClient restClient;
 
-    //builds rest client from yaml path
+    //builds rest client for correct path, defined in application.yaml
     public CaseClient(@Value("${services.case.url}") String caseServiceUrl) {
         RestClient.Builder builder = RestClient.builder();
         builder.baseUrl(caseServiceUrl);
@@ -22,6 +25,23 @@ public class CaseClient {
                         .build())
                 .retrieve()
                 .body(PageRep.class);
+        return response;
+    }
+
+    public List<CaseTypeRep> findAllCaseTypes() {
+        List<CaseTypeRep> response = restClient.get()
+                .uri("/api/v1/case-types")
+                .retrieve()
+                .body(new ParameterizedTypeReference<List<CaseTypeRep>>() {});
+        return response;
+    }
+
+    public CaseRep create(CreateCaseRep request) {
+        CaseRep response = restClient.post()
+                .uri("/api/v1/cases")
+                .body(request)
+                .retrieve()
+                .body(CaseRep.class);
         return response;
     }
 }
