@@ -70,4 +70,12 @@ public class Case {
     public Long getVersion() {
         return version;
     }
+
+    // moves the case – the target step must belong to the same case type as the case
+    public void moveTo(Step target) {
+        if (!target.getCaseType().getId().equals(this.caseType.getId())) {
+            throw new IllegalArgumentException("Step does not belong to this case type");
+        }
+        this.currentStep = target;
+    }
 }

@@ -7,6 +7,8 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import se.tobias.flowdesk.cases.casehandling.CaseNotFoundException;
 import se.tobias.flowdesk.cases.casehandling.CaseTypeNotFoundException;
+import se.tobias.flowdesk.cases.casehandling.StepNotFoundException;
+import se.tobias.flowdesk.cases.workflow.IllegalTransitionException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -28,6 +30,27 @@ public class GlobalExceptionHandler {
 
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, e.getMessage());
         problem.setProperty("CaseTypeId", e.getCaseId());
+
+        return problem;
+    }
+
+    @ExceptionHandler(StepNotFoundException.class)
+    public ProblemDetail handleStepNotFound(StepNotFoundException e) {
+        logger.warn(e.getMessage());
+
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, e.getMessage());
+        problem.setProperty("StepId", e.getStepId());
+
+        return problem;
+    }
+
+    @ExceptionHandler(IllegalTransitionException.class)
+    public ProblemDetail handleIllegalTransition(IllegalTransitionException e) {
+        logger.warn(e.getMessage());
+
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
+        problem.setProperty("FromStep", e.getFromStepName());
+        problem.setProperty("ToStep", e.getToStepName());
 
         return problem;
     }
