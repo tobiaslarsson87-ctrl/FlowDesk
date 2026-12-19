@@ -22,7 +22,16 @@ public class Transition {
     //reserved
     public Transition () {}
 
+    //standard
     public Transition(Step fromStep, Step toStep, CaseType caseType) {
+        this.fromStep = fromStep;
+        this.toStep = toStep;
+        this.caseType = caseType;
+    }
+
+    //for mocks only
+    public Transition(Long id, Step fromStep, Step toStep, CaseType caseType) {
+        this.id = id;
         this.fromStep = fromStep;
         this.toStep = toStep;
         this.caseType = caseType;
