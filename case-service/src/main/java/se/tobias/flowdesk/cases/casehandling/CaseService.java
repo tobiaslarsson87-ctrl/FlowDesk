@@ -4,6 +4,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import se.tobias.flowdesk.cases.casehandling.dto.AllowedTransitionResponse;
 import se.tobias.flowdesk.cases.casehandling.dto.CaseResponse;
 import se.tobias.flowdesk.cases.casehandling.dto.CreateCaseRequest;
 import se.tobias.flowdesk.cases.casehandling.event.EventCaseCreated;
@@ -11,6 +12,8 @@ import se.tobias.flowdesk.cases.casetype.CaseType;
 import se.tobias.flowdesk.cases.casetype.CaseTypeRepository;
 import se.tobias.flowdesk.cases.casetype.Step;
 import se.tobias.flowdesk.cases.casetype.StepRepository;
+
+import java.util.List;
 
 @Service
 public class CaseService {

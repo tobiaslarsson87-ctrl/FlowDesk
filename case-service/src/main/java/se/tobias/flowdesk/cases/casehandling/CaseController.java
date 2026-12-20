@@ -3,8 +3,11 @@ import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PagedModel;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import se.tobias.flowdesk.cases.casehandling.dto.AllowedTransitionResponse;
 import se.tobias.flowdesk.cases.casehandling.dto.CaseResponse;
+import se.tobias.flowdesk.cases.casehandling.dto.CreateCaseRequest;
 import se.tobias.flowdesk.cases.casehandling.dto.StepTransitionRequest;
 import se.tobias.flowdesk.cases.history.HistoryEntryService;
 import se.tobias.flowdesk.cases.history.dto.HistoryEntryResponse;
@@ -40,12 +43,23 @@ public class CaseController {
         return historyEntryService.findHistoryForCaseWithId(id);
     }
 
-    @PostMapping("/{id}/trainsitions")
+    @GetMapping("/{id}/transitions")
+    public List<AllowedTransitionResponse> findAllowedTransitions(@PathVariable Long id) {
+        return transitionService.findAllowed(id);
+    }
+
+    //accidentally removed this last time
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public CaseResponse create(@Valid @RequestBody CreateCaseRequest request) {
+        return caseService.create(request);
+    }
+
+    @PostMapping("/{id}/transitions")
     public CaseResponse transition(
             @PathVariable Long id,
             @Valid @RequestBody StepTransitionRequest request
             ) {
         return  transitionService.transition(id, request.toStepId());
     }
-
 }

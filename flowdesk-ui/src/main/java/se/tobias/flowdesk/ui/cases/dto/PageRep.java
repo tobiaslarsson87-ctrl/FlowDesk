@@ -1,4 +1,5 @@
-package se.tobias.flowdesk.ui.cases;
+package se.tobias.flowdesk.ui.cases.dto;
+
 import java.util.List;
 
 // representation of a paginated response, mirrors PagedModel from case-service

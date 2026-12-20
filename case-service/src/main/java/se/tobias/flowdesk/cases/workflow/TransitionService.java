@@ -6,10 +6,13 @@ import se.tobias.flowdesk.cases.casehandling.Case;
 import se.tobias.flowdesk.cases.casehandling.CaseNotFoundException;
 import se.tobias.flowdesk.cases.casehandling.CaseRepository;
 import se.tobias.flowdesk.cases.casehandling.StepNotFoundException;
+import se.tobias.flowdesk.cases.casehandling.dto.AllowedTransitionResponse;
 import se.tobias.flowdesk.cases.casehandling.dto.CaseResponse;
 import se.tobias.flowdesk.cases.casetype.Step;
 import se.tobias.flowdesk.cases.casetype.StepRepository;
 import se.tobias.flowdesk.cases.workflow.event.EventCaseTransitioned;
+
+import java.util.List;
 
 @Service
 public class TransitionService {
@@ -23,6 +26,17 @@ public class TransitionService {
         this.caseRepository = caseRepository;
         this.stepRepository = stepRepository;
         this.eventPublisher = eventPublisher;
+    }
+
+    public List<AllowedTransitionResponse> findAllowed (Long caseId) {
+        Case caseEntity = caseRepository.findById(caseId)
+                .orElseThrow(() -> new CaseNotFoundException(caseId));
+
+        List<Transition> transitions = transitionRepository.findAllByFromStep(caseEntity.getCurrentStep());
+
+        return transitions.stream()
+                .map(AllowedTransitionResponse::from)
+                .toList();
     }
 
     @Transactional
