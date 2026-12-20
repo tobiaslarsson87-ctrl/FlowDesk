@@ -39,6 +39,16 @@ public class HistoryEntry {
         this.occurredAt = occurredAt;
     }
 
+    //for mocks only
+    public HistoryEntry(Long id, Case caseEntity, EventType eventType, Step transitionFrom, Step transitionTo, Instant occurredAt) {
+        this.id = id;
+        this.caseEntity = caseEntity;
+        this.eventType = eventType;
+        this.transitionFrom = transitionFrom;
+        this.transitionTo = transitionTo;
+        this.occurredAt = occurredAt;
+    }
+
     public Long getId() {
         return id;
     }

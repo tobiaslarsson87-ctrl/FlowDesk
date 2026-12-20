@@ -3,6 +3,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+import se.tobias.flowdesk.ui.cases.dto.*;
+
 import java.util.List;
 
 //methods here mirrors methods from case-service controllers
@@ -36,10 +38,35 @@ public class CaseClient {
         return response;
     }
 
+    public List<AllowedTransitionRep> findAllowedTransitions(Long caseId) {
+        List<AllowedTransitionRep> response = restClient.get()
+                .uri("/api/v1/cases/{id}/transitions", caseId)
+                .retrieve()
+                .body(new ParameterizedTypeReference<List<AllowedTransitionRep>>() {});
+        return response;
+    }
+
+    public List<HistoryEntryRep> findHistory(Long caseId) {
+        List<HistoryEntryRep> response = restClient.get()
+                .uri("/api/v1/cases/{id}/history", caseId)
+                .retrieve()
+                .body(new ParameterizedTypeReference<List<HistoryEntryRep>>() {});
+        return response;
+    }
+
     public CaseRep create(CreateCaseRep request) {
         CaseRep response = restClient.post()
                 .uri("/api/v1/cases")
                 .body(request)
+                .retrieve()
+                .body(CaseRep.class);
+        return response;
+    }
+
+    public CaseRep transition(Long caseId, Long toStepId) {
+        CaseRep response = restClient.post()
+                .uri("/api/v1/cases/{id}/transitions", caseId)
+                .body(new StepTransitionRep(toStepId))
                 .retrieve()
                 .body(CaseRep.class);
         return response;

@@ -4,14 +4,20 @@ import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.H2;
+import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.notification.Notification;
+import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import org.springframework.web.client.HttpClientErrorException;
+import se.tobias.flowdesk.ui.cases.dto.*;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Locale;
 
 //LEARNING Vaadin: help from claude
 
@@ -20,6 +26,7 @@ import java.util.List;
 public class CaseListView extends VerticalLayout {
 
     public CaseListView(CaseClient caseClient) {
+
         // 1. Create the grid – "false" means: no automatic columns, we choose them
         Grid<CaseRep> grid = new Grid<>(CaseRep.class, false);
         grid.addColumn(CaseRep::id).setHeader("ID");
@@ -92,8 +99,60 @@ public class CaseListView extends VerticalLayout {
         // Group the fields into a form
         FormLayout form = new FormLayout(titleField, descriptionField, caseTypeField, saveButton);
 
+        // Timestamp format
+        DateTimeFormatter timeFormatter = DateTimeFormatter
+                .ofPattern("d MMM HH:mm", Locale.ENGLISH)
+                .withZone(ZoneId.of("Europe/Stockholm"));
+
+        // History grid – shows the timeline for the selected case
+        Grid<HistoryEntryRep> historyGrid = new Grid<>(HistoryEntryRep.class, false);
+        historyGrid.addColumn(entry -> timeFormatter.format(entry.occurredAt())).setHeader("When");
+        historyGrid.addColumn(HistoryEntryRep::eventType).setHeader("Event");
+        historyGrid.addColumn(HistoryEntryRep::fromStepName).setHeader("From");
+        historyGrid.addColumn(HistoryEntryRep::toStepName).setHeader("To");
+
+        // Buttons for the next allowed steps of the selected case
+        HorizontalLayout transitionButtons = new HorizontalLayout();
+
+        grid.asSingleSelect().addValueChangeListener(event -> {
+            CaseRep selected = event.getValue();
+            transitionButtons.removeAll();                      // clear buttons from the previous selection
+
+            if (selected == null) {
+                historyGrid.setItems(List.of());
+                return;
+            }
+
+            // Timeline for the selected case
+            historyGrid.setItems(caseClient.findHistory(selected.id()));
+
+            // One button per allowed next step
+            List<AllowedTransitionRep> allowed = caseClient.findAllowedTransitions(selected.id());
+            for (AllowedTransitionRep option : allowed) {
+                Button moveButton = new Button("Move to " + option.toStepName());
+                moveButton.setDisableOnClick(true);
+
+                moveButton.addClickListener(click -> {
+                    try {
+                        CaseRep moved = caseClient.transition(selected.id(), option.toStepId());
+
+                        // Refresh the list and keep the moved case selected
+                        grid.setItems(caseClient.findAll(0, 50).content());
+                        grid.select(moved);
+
+                        Notification.show("Moved to " + moved.step(), 3000, Notification.Position.TOP_CENTER);
+                    } catch (HttpClientErrorException e) {
+                        Notification.show("Could not move case: " + e.getStatusText(), 5000, Notification.Position.TOP_CENTER);
+                        moveButton.setEnabled(true);
+                    }
+                });
+
+                transitionButtons.add(moveButton);
+            }
+        });
+
         // 4. Add the heading and the grid to the page
-        add(new H2("Cases"), form, grid);
+        add(new H2("Cases"), form, grid, transitionButtons,  new H3("History"), historyGrid);
         setSizeFull();
     }
 }

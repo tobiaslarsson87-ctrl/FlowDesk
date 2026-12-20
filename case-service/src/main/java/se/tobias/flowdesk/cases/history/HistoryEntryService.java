@@ -6,6 +6,8 @@ import se.tobias.flowdesk.cases.casehandling.CaseRepository;
 import se.tobias.flowdesk.cases.casehandling.event.EventCaseCreated;
 import se.tobias.flowdesk.cases.casetype.StepRepository;
 import se.tobias.flowdesk.cases.history.dto.HistoryEntryResponse;
+import se.tobias.flowdesk.cases.workflow.event.EventCaseTransitioned;
+
 import java.time.Instant;
 import java.util.List;
 
@@ -43,6 +45,19 @@ public class HistoryEntryService {
                 EventType.CREATED,
                 null,
                 event.startStep(),
+                Instant.now()
+        );
+        historyEntryRepository.save(entry);
+    }
+
+    //Listens to TransitionService notifications
+    @EventListener
+    public void onCaseMoved(EventCaseTransitioned event) {
+        HistoryEntry entry = new HistoryEntry(
+                event.caseEntity(),
+                EventType.STEP_TRANSITION,
+                event.fromStep(),
+                event.toStep(),
                 Instant.now()
         );
         historyEntryRepository.save(entry);

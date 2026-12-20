@@ -1,4 +1,4 @@
-package se.tobias.flowdesk.ui.cases;
+package se.tobias.flowdesk.ui.cases.dto;
 
 //representation of a case, mirrors CaseResponse from case-service
 public record CaseRep(
