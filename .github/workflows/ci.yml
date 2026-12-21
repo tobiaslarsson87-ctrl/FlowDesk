@@ -1,0 +1,41 @@
+# Builds and tests every service when a pull request to main is opened or updated.
+# Each service runs as its own job, so one failing service doesn't hide the others.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    name: Build ${{ matrix.service }}
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false          # keep building the other services if one fails
+      matrix:
+        service: [case-service, analytics-service, llm-service, flowdesk-ui]
+
+    defaults:
+      run:
+        working-directory: ${{ matrix.service }}
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v5
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+          cache-dependency-path: ${{ matrix.service }}/pom.xml
+
+      # mvnw may lose its executable bit when committed from Windows
+      - name: Make Maven wrapper executable
+        run: chmod +x mvnw
+
+      # Compiles, runs all tests and packages the service (H2 is used in tests – no MySQL needed)
+      - name: Build and test
+        run: ./mvnw -B verify
