@@ -39,3 +39,51 @@ jobs:
       # Compiles, runs all tests and packages the service (H2 is used in tests – no MySQL needed)
       - name: Build and test
         run: ./mvnw -B verify
+
+  # Starts the whole system with Docker Compose and checks that every service reports UP.
+  # Runs only after all builds are green, so broken code never reaches this step.
+  smoke-test:
+    name: Smoke test
+    runs-on: ubuntu-latest
+    needs: build
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v5
+
+      # .env is not committed – create one with throwaway values for CI
+      - name: Create .env for CI
+        run: |
+          cat > .env <<'ENV'
+          MYSQL_ROOT_PASSWORD=ci-root-password
+          DB_USER=flowdesk
+          DB_PASSWORD=ci-password
+          OPENROUTER_API_KEY=ci-dummy-key
+          ENV
+
+      - name: Start all services
+        run: docker compose up -d --build
+
+      # Polls each service's health endpoint until it reports UP (max ~5 minutes per service)
+      - name: Wait for services to report UP
+        run: |
+          for port in 8081 8082 8083 8080; do
+            echo "Waiting for service on port $port..."
+            for attempt in $(seq 1 60); do
+              if curl -fs "http://localhost:$port/actuator/health" | grep -q '"status":"UP"'; then
+                echo "Port $port is UP"
+                continue 2
+              fi
+              sleep 5
+            done
+            echo "Service on port $port never reported UP"
+            exit 1
+          done
+
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose logs
+
+      - name: Stop all services
+        if: always()
+        run: docker compose down -v
