@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false          # keep building the other services if one fails
       matrix:
-        service: [case-service, analytics-service, llm-service, flowdesk-ui]
+        service: [case-service, analytics-service, llm-service, user-service, flowdesk-ui]
 
     defaults:
       run:
@@ -67,7 +67,7 @@ jobs:
       # Polls each service's health endpoint until it reports UP (max ~5 minutes per service)
       - name: Wait for services to report UP
         run: |
-          for port in 8081 8082 8083 8080; do
+          for port in 8081 8082 8083 8084 8080; do
             echo "Waiting for service on port $port..."
             for attempt in $(seq 1 60); do
               if curl -fs "http://localhost:$port/actuator/health" | grep -q '"status":"UP"'; then

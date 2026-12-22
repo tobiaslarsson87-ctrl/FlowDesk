@@ -31,6 +31,7 @@ Newest decisions are added at the bottom.
 | 2026-12-20 | Allowed transitions through `GET /cases/{id}/transitions` instead of in `CaseResponse` | Avoids an extra query per case in the paginated list (N+1) | `allowedTransitions` field in every case response |
 | 2026-12-21 | No self-registration | Users and roles are provisioned by an administrator, as IT manages access in a real organization | Register endpoint |
 | 2026-12-21 | Workflow (git): one branch per story, one commit per subtask, merged with merge commits | Git history maps directly to Jira | Squash merges |
+| 2026-12-23 | Users and authentication in a separate user-service (port 8084, `user_db`) | Identity is its own responsibility and keeps case-service focused on the workflow engine. Roles travel in the JWT, so case-service never calls user-service – only flowdesk-ui does, once at login. Replacing it with Keycloak later only affects this service | Users inside case-service |
 
 ## Open questions
 - **Role of the LLM:** classification of new cases, or analysis of anomalies in step times (asynchronous)?
