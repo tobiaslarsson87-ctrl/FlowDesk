@@ -1,6 +1,7 @@
 package se.tobias.flowdesk.cases.common;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import se.tobias.flowdesk.cases.casehandling.Case;
@@ -13,6 +14,7 @@ import se.tobias.flowdesk.cases.workflow.Transition;
 import se.tobias.flowdesk.cases.workflow.TransitionRepository;
 
 @Component
+@Profile("!test")   // HTTP tests create their own data
 public class SampleData implements ApplicationRunner {
     private final CaseTypeRepository caseTypeRepository;
     private final StepRepository stepRepository;
