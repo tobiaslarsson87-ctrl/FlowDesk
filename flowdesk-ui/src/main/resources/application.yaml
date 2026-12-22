@@ -1,3 +1,4 @@
 spring.application.name: flowdesk-ui
 server.port: 8080
 services.case.url: ${CASE_SERVICE_URL:http://localhost:8081}
+services.user.url: ${USER_SERVICE_URL:http://localhost:8084}
