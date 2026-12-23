@@ -63,7 +63,7 @@ public class TransitionServiceTest {
         when(caseRepository.findById(10L)).thenReturn(Optional.of(caseEntity));
         when(stepRepository.findById(2L)).thenReturn(Optional.of(toStep));
         when(transitionRepository.findByFromStepAndToStep(fromStep, toStep))
-                .thenReturn(Optional.of(new Transition(1L, fromStep, toStep, caseType)));
+                .thenReturn(Optional.of(new Transition(1L, fromStep, toStep, caseType, 0)));
 
         // Act – run transitionService.transition()
         CaseResponse result = transitionService.transition(10L, 2L);

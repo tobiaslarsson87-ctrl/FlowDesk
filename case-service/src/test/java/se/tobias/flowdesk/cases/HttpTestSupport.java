@@ -67,8 +67,8 @@ public abstract class HttpTestSupport {
         Step middle = stepRepository.save(new Step("Middle", type, false));
         Step end = stepRepository.save(new Step("End", type, false));
 
-        transitionRepository.save(new Transition(start, middle, type));
-        transitionRepository.save(new Transition(middle, end, type));
+        transitionRepository.save(new Transition(start, middle, type, 0));
+        transitionRepository.save(new Transition(middle, end, type, 0));
 
         return new TestWorkflow(type.getId(), start.getId(), middle.getId(), end.getId());
     }

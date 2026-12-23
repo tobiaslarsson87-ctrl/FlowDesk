@@ -19,22 +19,27 @@ public class Transition {
     @ManyToOne(optional = false)
     private CaseType caseType;
 
+    @Column(nullable = false)
+    private int requiredClearance;    // 0 = open to everyone
+
     //reserved
     public Transition () {}
 
     //standard
-    public Transition(Step fromStep, Step toStep, CaseType caseType) {
+    public Transition(Step fromStep, Step toStep, CaseType caseType, int requiredClearance) {
         this.fromStep = fromStep;
         this.toStep = toStep;
         this.caseType = caseType;
+        this.requiredClearance = requiredClearance;
     }
 
     //for mocks only
-    public Transition(Long id, Step fromStep, Step toStep, CaseType caseType) {
+    public Transition(Long id, Step fromStep, Step toStep, CaseType caseType, int requiredClearance) {
         this.id = id;
         this.fromStep = fromStep;
         this.toStep = toStep;
         this.caseType = caseType;
+        this.requiredClearance = requiredClearance;
     }
 
     public Long getId() {
@@ -51,5 +56,14 @@ public class Transition {
 
     public CaseType getCaseType() {
         return caseType;
+    }
+
+    public int getRequiredClearance() {
+        return requiredClearance;
+    }
+
+    //check if the given clearance is high enough
+    public boolean permits(int clearance) {
+        return clearance >= requiredClearance;
     }
 }

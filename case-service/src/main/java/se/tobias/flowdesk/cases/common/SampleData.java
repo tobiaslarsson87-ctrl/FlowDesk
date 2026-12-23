@@ -48,12 +48,12 @@ public class SampleData implements ApplicationRunner {
         Step verified        = stepRepository.save(new Step("Verified", mastFault, false));
 
         // Allowed transitions in the mast fault workflow
-        transitionRepository.save(new Transition(received,        troubleshooting, mastFault));
-        transitionRepository.save(new Transition(troubleshooting, waitingForPart,  mastFault));
-        transitionRepository.save(new Transition(troubleshooting, fixedOnSite,     mastFault));
-        transitionRepository.save(new Transition(waitingForPart,  fixedOnSite,     mastFault));
-        transitionRepository.save(new Transition(fixedOnSite,     verified,        mastFault));
-        transitionRepository.save(new Transition(fixedOnSite,     troubleshooting, mastFault)); // reopen if the fix didn't hold
+        transitionRepository.save(new Transition(received,        troubleshooting, mastFault, 2));
+        transitionRepository.save(new Transition(troubleshooting, waitingForPart,  mastFault, 2));
+        transitionRepository.save(new Transition(troubleshooting, fixedOnSite,     mastFault, 2));
+        transitionRepository.save(new Transition(waitingForPart,  fixedOnSite,     mastFault, 2));
+        transitionRepository.save(new Transition(fixedOnSite,     verified,        mastFault, 4));
+        transitionRepository.save(new Transition(fixedOnSite,     troubleshooting, mastFault, 4)); // reopen if the fix didn't hold
 
         caseRepository.save(new Case("Mast 877 loses signal",
                 "Signal dropped after last night's storm", mastFault, troubleshooting));
