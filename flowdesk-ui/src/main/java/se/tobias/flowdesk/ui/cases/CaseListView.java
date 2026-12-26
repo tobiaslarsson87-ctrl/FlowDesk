@@ -12,6 +12,7 @@ import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import jakarta.annotation.security.PermitAll;
 import org.springframework.web.client.HttpClientErrorException;
 import se.tobias.flowdesk.ui.cases.dto.*;
 import java.time.ZoneId;
@@ -23,6 +24,7 @@ import java.util.Locale;
 
 @Route("")                          // the start page: http://localhost:8080/
 @PageTitle("Cases | FlowDesk")      // text in the browser tab
+@PermitAll    // every logged-in user
 public class CaseListView extends VerticalLayout {
 
     public CaseListView(CaseClient caseClient) {
