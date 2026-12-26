@@ -5,6 +5,7 @@ import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.H3;
+import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
@@ -12,6 +13,7 @@ import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import com.vaadin.flow.spring.security.AuthenticationContext;
 import jakarta.annotation.security.PermitAll;
 import org.springframework.web.client.HttpClientErrorException;
 import se.tobias.flowdesk.ui.cases.dto.*;
@@ -27,7 +29,15 @@ import java.util.Locale;
 @PermitAll    // every logged-in user
 public class CaseListView extends VerticalLayout {
 
-    public CaseListView(CaseClient caseClient) {
+    public CaseListView(CaseClient caseClient, AuthenticationContext authenticationContext) {
+
+        // Header – who is logged in, and a logout button (also deletes the remember-me cookie)
+        String username = authenticationContext.getPrincipalName().orElse("");
+        Span userLabel = new Span("Logged in as " + username);
+        Button logoutButton = new Button("Log out", click -> authenticationContext.logout());
+
+        HorizontalLayout header = new HorizontalLayout(new H2("Cases"), userLabel, logoutButton);
+        header.setAlignItems(Alignment.CENTER);
 
         // 1. Create the grid – "false" means: no automatic columns, we choose them
         Grid<CaseRep> grid = new Grid<>(CaseRep.class, false);
@@ -154,7 +164,7 @@ public class CaseListView extends VerticalLayout {
         });
 
         // 4. Add the heading and the grid to the page
-        add(new H2("Cases"), form, grid, transitionButtons,  new H3("History"), historyGrid);
+        add(header, form, grid, transitionButtons,  new H3("History"), historyGrid);
         setSizeFull();
     }
 }

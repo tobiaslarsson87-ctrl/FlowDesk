@@ -36,4 +36,12 @@ public class UserClient {
                 .body(VerifiedUserRep.class);
         return response;
     }
+
+    public VerifiedUserRep findByUsername(String username) {
+        VerifiedUserRep response = restClient.get()
+                .uri("/api/v1/users/{username}", username)
+                .retrieve()
+                .body(VerifiedUserRep.class);
+        return response;
+    }
 }

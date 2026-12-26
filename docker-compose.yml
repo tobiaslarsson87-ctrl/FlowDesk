@@ -65,6 +65,7 @@ services:
       ANALYTICS_SERVICE_URL: http://analytics-service:8082
       LLM_SERVICE_URL: http://llm-service:8083
       USER_SERVICE_URL: http://user-service:8084
+      REMEMBER_ME_KEY: ${REMEMBER_ME_KEY}
     ports:
       - "8080:8080"
     depends_on:

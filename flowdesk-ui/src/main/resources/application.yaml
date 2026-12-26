@@ -2,3 +2,7 @@ spring.application.name: flowdesk-ui
 server.port: 8080
 services.case.url: ${CASE_SERVICE_URL:http://localhost:8081}
 services.user.url: ${USER_SERVICE_URL:http://localhost:8084}
+# Local default only - docker-compose.yml always sets REMEMBER_ME_KEY
+flowdesk.remember-me.key: ${REMEMBER_ME_KEY:local-dev-key}
+server.servlet.session.cookie.http-only: true
+server.servlet.session.cookie.same-site: lax

@@ -24,6 +24,7 @@ import java.net.http.HttpResponse;
 public abstract class HttpTestSupport {
     protected static final ObjectMapper JSON = new ObjectMapper();
     protected static final String VERIFY = "/api/v1/auth/verify";
+    protected static final String USERS = "/api/v1/users";
 
     @LocalServerPort
     protected int port;
@@ -66,6 +67,15 @@ public abstract class HttpTestSupport {
     }
 
     //Request Builders
+    //GET
+    protected HttpResponse<String> get(String path) throws Exception {
+        URI uri = URI.create(url(path));
+        HttpRequest request = HttpRequest.newBuilder(uri)
+                .GET()
+                .build();
+        return client.send(request, HttpResponse.BodyHandlers.ofString());
+    }
+
     //POST
     protected HttpResponse<String> post(String path, String body) throws Exception {
         //Complete String for the full URL

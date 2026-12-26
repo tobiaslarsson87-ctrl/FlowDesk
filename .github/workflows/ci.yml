@@ -59,6 +59,7 @@ jobs:
           DB_USER=flowdesk
           DB_PASSWORD=ci-password
           OPENROUTER_API_KEY=ci-dummy-key
+          REMEMBER_ME_KEY=ci-dummy-remember-me-key
           ENV
 
       - name: Start all services

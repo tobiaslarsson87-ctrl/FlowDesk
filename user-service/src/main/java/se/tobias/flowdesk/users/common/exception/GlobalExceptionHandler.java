@@ -6,6 +6,7 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import se.tobias.flowdesk.users.auth.InvalidCredentialsException;
+import se.tobias.flowdesk.users.user.AppUserNotFoundException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -17,5 +18,12 @@ public class GlobalExceptionHandler {
         logger.warn(e.getMessage());
 
         return ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, e.getMessage());
+    }
+
+    @ExceptionHandler(AppUserNotFoundException.class)
+    public ProblemDetail handleAppUserNotFound(AppUserNotFoundException e) {
+        logger.warn(e.getMessage());
+
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
     }
 }
