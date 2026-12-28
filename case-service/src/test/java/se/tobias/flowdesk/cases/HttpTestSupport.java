@@ -90,13 +90,18 @@ public abstract class HttpTestSupport {
     protected record TestWorkflow(Long caseTypeId, Long startStepId, Long middleStepId, Long endStepId) {}
 
     protected TestWorkflow createWorkflow() {
+        return createWorkflow(0, 0);
+    }
+
+    // Same workflow, but each transition requires the given clearance
+    protected TestWorkflow createWorkflow(int startToMiddle, int middleToEnd) {
         CaseType type = caseTypeRepository.save(new CaseType("Test type"));
         Step start = stepRepository.save(new Step("Start", type, true));
         Step middle = stepRepository.save(new Step("Middle", type, false));
         Step end = stepRepository.save(new Step("End", type, false));
 
-        transitionRepository.save(new Transition(start, middle, type, 0));
-        transitionRepository.save(new Transition(middle, end, type, 0));
+        transitionRepository.save(new Transition(start, middle, type, startToMiddle));
+        transitionRepository.save(new Transition(middle, end, type, middleToEnd));
 
         return new TestWorkflow(type.getId(), start.getId(), middle.getId(), end.getId());
     }

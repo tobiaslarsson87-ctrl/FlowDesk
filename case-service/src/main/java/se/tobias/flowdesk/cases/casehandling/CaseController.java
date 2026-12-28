@@ -4,6 +4,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PagedModel;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 import se.tobias.flowdesk.cases.casehandling.dto.AllowedTransitionResponse;
 import se.tobias.flowdesk.cases.casehandling.dto.CaseResponse;
@@ -44,8 +46,12 @@ public class CaseController {
     }
 
     @GetMapping("/{id}/transitions")
-    public List<AllowedTransitionResponse> findAllowedTransitions(@PathVariable Long id) {
-        return transitionService.findAllowed(id);
+    public List<AllowedTransitionResponse> findAllowedTransitions(
+            @PathVariable Long id,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        int clearance = ((Number) jwt.getClaim("clearance")).intValue();
+        return transitionService.findAllowed(id, clearance);
     }
 
     //accidentally removed this last time
@@ -58,8 +64,10 @@ public class CaseController {
     @PostMapping("/{id}/transitions")
     public CaseResponse transition(
             @PathVariable Long id,
-            @Valid @RequestBody StepTransitionRequest request
-            ) {
-        return  transitionService.transition(id, request.toStepId());
+            @Valid @RequestBody StepTransitionRequest request,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        int clearance = ((Number) jwt.getClaim("clearance")).intValue();
+        return transitionService.transition(id, request.toStepId(), clearance);
     }
 }
