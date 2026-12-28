@@ -7,7 +7,7 @@
                    ┌────────▼────────┐
                    │   flowdesk-ui   │  Vaadin · login · single entry point
                    └─┬─────┬─────┬──┬┘
-          RestClient │     │     │  │  POST /auth/verify (login only)
+          RestClient │     │     │  │  login + remember-me
      ┌───────────────▼┐ ┌──▼─────┴──┴───────┐ ┌────────────────┐ ┌──────────────┐
      │  case-service  │ │ analytics-service │ │  llm-service   │ │ user-service │
      │ cases          │◄┤ time per step     │ │ OpenRouter     │ │ users        │
@@ -48,6 +48,8 @@ created by flowdesk-ui after login.
   in user-service and gets the user's roles back.
 - **Session:** Spring Security in flowdesk-ui keeps the user logged in, with
   remember-me until logout. The browser only holds `HttpOnly` cookies.
+  When a remember-me cookie starts a new session, role and clearance are fetched
+  again from user-service.
 - **Service calls:** flowdesk-ui signs a short-lived JWT (username + roles) and sends
   it with every call. case-service verifies the token and reads the roles from it –
   it never calls user-service.
@@ -71,14 +73,14 @@ Every outgoing call has a timeout. Failures are caught where the call is made:
 |---|---|
 | llm-service | AI features are skipped; case handling works as usual |
 | analytics-service | Estimates and dashboard show "unavailable" |
-| user-service | Nobody can log in; existing sessions keep working |
+| user-service | Nobody can log in or be remembered; existing sessions keep working |
 | case-service | The UI shows an error message – core functionality is unavailable |
 
 ## Contracts (API v1)
 | Service | Main endpoints |
 |---|---|
 | case-service | `GET/POST /api/v1/cases`, `GET /api/v1/cases/{id}`, `GET/POST /api/v1/cases/{id}/transitions`, `GET /api/v1/cases/{id}/history`, `GET /api/v1/case-types` |
-| user-service | `POST /api/v1/auth/verify` |
+| user-service | `POST /api/v1/auth/verify`, `GET /api/v1/users/{username}` |
 | analytics-service | `/api/v1/estimates`, `/api/v1/dashboard` (planned) |
 | llm-service | `POST /api/v1/...` (role to be decided) |
 
