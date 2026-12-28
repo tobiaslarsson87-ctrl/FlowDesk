@@ -16,6 +16,7 @@ import com.vaadin.flow.router.Route;
 import com.vaadin.flow.spring.security.AuthenticationContext;
 import jakarta.annotation.security.PermitAll;
 import org.springframework.web.client.HttpClientErrorException;
+import se.tobias.flowdesk.ui.auth.LoggedInUser;
 import se.tobias.flowdesk.ui.cases.dto.*;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -32,8 +33,8 @@ public class CaseListView extends VerticalLayout {
     public CaseListView(CaseClient caseClient, AuthenticationContext authenticationContext) {
 
         // Header – who is logged in, and a logout button (also deletes the remember-me cookie)
-        String username = authenticationContext.getPrincipalName().orElse("");
-        Span userLabel = new Span("Logged in as " + username);
+        LoggedInUser user = authenticationContext.getAuthenticatedUser(LoggedInUser.class).orElseThrow();
+        Span userLabel = new Span("Logged in as " + user.username() + " (" + user.roleName() + ")");
         Button logoutButton = new Button("Log out", click -> authenticationContext.logout());
 
         HorizontalLayout header = new HorizontalLayout(new H2("Cases"), userLabel, logoutButton);
@@ -138,8 +139,13 @@ public class CaseListView extends VerticalLayout {
             // Timeline for the selected case
             historyGrid.setItems(caseClient.findHistory(selected.id()));
 
-            // One button per allowed next step
+            // One button per allowed next step – case-service only returns moves the user has clearance for
             List<AllowedTransitionRep> allowed = caseClient.findAllowedTransitions(selected.id());
+
+            if (allowed.isEmpty()) {
+                transitionButtons.add(new Span("No moves available for you in this step"));
+            }
+
             for (AllowedTransitionRep option : allowed) {
                 Button moveButton = new Button("Move to " + option.toStepName());
                 moveButton.setDisableOnClick(true);
@@ -153,6 +159,9 @@ public class CaseListView extends VerticalLayout {
                         grid.select(moved);
 
                         Notification.show("Moved to " + moved.step(), 3000, Notification.Position.TOP_CENTER);
+                    } catch (HttpClientErrorException.Forbidden e) {
+                        // 403 – the required clearance was raised after the buttons were shown
+                        Notification.show("Your role is not allowed to make this move", 5000, Notification.Position.TOP_CENTER);
                     } catch (HttpClientErrorException e) {
                         Notification.show("Could not move case: " + e.getStatusText(), 5000, Notification.Position.TOP_CENTER);
                         moveButton.setEnabled(true);
