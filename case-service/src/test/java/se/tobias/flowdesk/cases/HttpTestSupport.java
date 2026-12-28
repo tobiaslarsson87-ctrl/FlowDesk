@@ -1,10 +1,12 @@
 package se.tobias.flowdesk.cases;
-
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jwt.*;
 import org.springframework.test.context.ActiveProfiles;
 import se.tobias.flowdesk.cases.casehandling.CaseRepository;
 import se.tobias.flowdesk.cases.casetype.CaseType;
@@ -16,11 +18,14 @@ import se.tobias.flowdesk.cases.workflow.Transition;
 import se.tobias.flowdesk.cases.workflow.TransitionRepository;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
-
+import javax.crypto.SecretKey;
+import javax.crypto.spec.SecretKeySpec;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.util.Map;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -28,6 +33,9 @@ import java.util.Map;
 public abstract class HttpTestSupport {
     protected static final ObjectMapper JSON = new ObjectMapper();
     protected static final String CASES = "/api/v1/cases";
+    @Value("${flowdesk.jwt.secret}")
+    private String jwtSecret;
+    protected String token;
 
     @LocalServerPort
     protected int port;
@@ -43,6 +51,7 @@ public abstract class HttpTestSupport {
 
     @BeforeEach
     void openClient() {
+        token = createToken("tester", 5);
         client = HttpClient.newHttpClient();
     }
 
@@ -55,6 +64,25 @@ public abstract class HttpTestSupport {
         transitionRepository.deleteAll();
         stepRepository.deleteAll();
         caseTypeRepository.deleteAll();
+    }
+
+    // Same claims as TokenService in flowdesk-ui
+    protected String createToken(String username, int clearance) {
+        SecretKey key = new SecretKeySpec(jwtSecret.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
+        JwtEncoder encoder = NimbusJwtEncoder.withSecretKey(key)
+                .algorithm(MacAlgorithm.HS256)
+                .build();
+
+        Instant now = Instant.now();
+        JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
+        JwtClaimsSet claims = JwtClaimsSet.builder()
+                .subject(username)
+                .claim("clearance", clearance)
+                .issuedAt(now)
+                .expiresAt(now.plusSeconds(300))
+                .build();
+
+        return encoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
     }
 
     //Test Data
@@ -128,6 +156,10 @@ public abstract class HttpTestSupport {
         URI uri = URI.create(completeURL);
         //Create a builder for a GET request on this URI
         HttpRequest.Builder builder = HttpRequest.newBuilder(uri).GET();
+        //Send the token if there is one
+        if (token != null) {
+            builder.header("Authorization", "Bearer " + token);
+        }
         //Apply headers
         applyHeaders(builder, headers);
         //Build the actual request
@@ -146,6 +178,10 @@ public abstract class HttpTestSupport {
         HttpRequest.Builder builder = HttpRequest.newBuilder(uri)
                 .POST(HttpRequest.BodyPublishers.ofString(body))
                 .header("Content-Type", "application/json");
+        //Send the token if there is one
+        if (token != null) {
+            builder.header("Authorization", "Bearer " + token);
+        }
         //Apply headers
         applyHeaders(builder, headers);
         //Build the actual request

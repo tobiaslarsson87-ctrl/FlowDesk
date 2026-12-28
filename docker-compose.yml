@@ -20,6 +20,7 @@ services:
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/case_db
       SPRING_DATASOURCE_USERNAME: ${DB_USER}
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
     ports:
       - "8081:8081"
     depends_on:
@@ -66,6 +67,7 @@ services:
       LLM_SERVICE_URL: http://llm-service:8083
       USER_SERVICE_URL: http://user-service:8084
       REMEMBER_ME_KEY: ${REMEMBER_ME_KEY}
+      JWT_SECRET: ${JWT_SECRET}
     ports:
       - "8080:8080"
     depends_on:

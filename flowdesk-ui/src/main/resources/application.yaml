@@ -4,5 +4,7 @@ services.case.url: ${CASE_SERVICE_URL:http://localhost:8081}
 services.user.url: ${USER_SERVICE_URL:http://localhost:8084}
 # Local default only - docker-compose.yml always sets REMEMBER_ME_KEY
 flowdesk.remember-me.key: ${REMEMBER_ME_KEY:local-dev-key}
+# Local default only - must be the same as in case-service
+flowdesk.jwt.secret: ${JWT_SECRET:local-dev-secret-at-least-32-characters}
 server.servlet.session.cookie.http-only: true
 server.servlet.session.cookie.same-site: lax
