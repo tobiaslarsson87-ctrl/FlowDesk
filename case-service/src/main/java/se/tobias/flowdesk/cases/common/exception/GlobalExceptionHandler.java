@@ -9,6 +9,7 @@ import se.tobias.flowdesk.cases.casehandling.CaseNotFoundException;
 import se.tobias.flowdesk.cases.casehandling.CaseTypeNotFoundException;
 import se.tobias.flowdesk.cases.casehandling.StepNotFoundException;
 import se.tobias.flowdesk.cases.workflow.IllegalTransitionException;
+import se.tobias.flowdesk.cases.workflow.InsufficientClearanceException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -51,6 +52,17 @@ public class GlobalExceptionHandler {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
         problem.setProperty("FromStep", e.getFromStepName());
         problem.setProperty("ToStep", e.getToStepName());
+
+        return problem;
+    }
+
+    @ExceptionHandler(InsufficientClearanceException.class)
+    public ProblemDetail handleInsufficientClearance(InsufficientClearanceException e) {
+        logger.warn(e.getMessage());
+
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, e.getMessage());
+        problem.setProperty("Clearance", e.getClearance());
+        problem.setProperty("RequiredClearance", e.getRequiredClearance());
 
         return problem;
     }

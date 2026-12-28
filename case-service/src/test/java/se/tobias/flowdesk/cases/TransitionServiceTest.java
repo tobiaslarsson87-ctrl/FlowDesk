@@ -66,7 +66,7 @@ public class TransitionServiceTest {
                 .thenReturn(Optional.of(new Transition(1L, fromStep, toStep, caseType, 0)));
 
         // Act – run transitionService.transition()
-        CaseResponse result = transitionService.transition(10L, 2L);
+        CaseResponse result = transitionService.transition(10L, 2L, 0);
 
         // Assert - check outcome
         assertEquals("To", result.step());
@@ -85,7 +85,7 @@ public class TransitionServiceTest {
 
         // Act/Assert - check outcome and controll that exception is thrown
         assertThrows(IllegalTransitionException.class,
-                () -> transitionService.transition(10L, 2L));
+                () -> transitionService.transition(10L, 2L, 0));
         // Side effects
         assertEquals(fromStep, caseEntity.getCurrentStep());   // the case did not move
         verify(eventPublisher, never()).publishEvent(any());   // no history was written
@@ -98,7 +98,7 @@ public class TransitionServiceTest {
 
         // Assert - check that CaseNotFoundException is thrown
         assertThrows(CaseNotFoundException.class,
-        () -> transitionService.transition(10L, 2L));
+        () -> transitionService.transition(10L, 2L, 0));
 
         // Assert – check that nothing was published
         verify(eventPublisher, never()).publishEvent(any());
@@ -112,7 +112,7 @@ public class TransitionServiceTest {
 
         // Assert - check that StepNotFoundException is thrown
         assertThrows(StepNotFoundException.class,
-                () -> transitionService.transition(10L, 2L));
+                () -> transitionService.transition(10L, 2L, 0));
 
         // Assert – check that nothing was published
         verify(eventPublisher, never()).publishEvent(any());
