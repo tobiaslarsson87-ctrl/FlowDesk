@@ -1,4 +1,4 @@
-package se.tobias.flowdesk.cases.casehandling;
+package se.tobias.flowdesk.cases.casetype;
 
 public class CaseTypeNotFoundException extends RuntimeException {
     private final Long caseTypeId;

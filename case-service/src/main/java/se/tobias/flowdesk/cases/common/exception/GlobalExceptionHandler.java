@@ -6,8 +6,8 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import se.tobias.flowdesk.cases.casehandling.CaseNotFoundException;
-import se.tobias.flowdesk.cases.casehandling.CaseTypeNotFoundException;
-import se.tobias.flowdesk.cases.casehandling.StepNotFoundException;
+import se.tobias.flowdesk.cases.casetype.CaseTypeNotFoundException;
+import se.tobias.flowdesk.cases.casetype.StepNotFoundException;
 import se.tobias.flowdesk.cases.workflow.IllegalTransitionException;
 import se.tobias.flowdesk.cases.workflow.InsufficientClearanceException;
 

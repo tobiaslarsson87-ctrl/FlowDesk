@@ -4,10 +4,12 @@ import org.springframework.stereotype.Service;
 import se.tobias.flowdesk.cases.casehandling.CaseNotFoundException;
 import se.tobias.flowdesk.cases.casehandling.CaseRepository;
 import se.tobias.flowdesk.cases.casehandling.event.EventCaseCreated;
+import se.tobias.flowdesk.cases.casetype.CaseTypeNotFoundException;
+import se.tobias.flowdesk.cases.casetype.CaseTypeRepository;
 import se.tobias.flowdesk.cases.casetype.StepRepository;
 import se.tobias.flowdesk.cases.history.dto.HistoryEntryResponse;
+import se.tobias.flowdesk.cases.history.dto.HistoryTimeResponse;
 import se.tobias.flowdesk.cases.workflow.event.EventCaseTransitioned;
-
 import java.time.Instant;
 import java.util.List;
 
@@ -15,11 +17,13 @@ import java.util.List;
 public class HistoryEntryService {
     private final HistoryEntryRepository historyEntryRepository;
     private final CaseRepository caseRepository;
+    private final CaseTypeRepository caseTypeRepository;
     private final StepRepository stepRepository;
 
-    public HistoryEntryService(HistoryEntryRepository historyEntryRepository, CaseRepository caseRepository, StepRepository stepRepository) {
+    public HistoryEntryService(HistoryEntryRepository historyEntryRepository, CaseRepository caseRepository, CaseTypeRepository caseTypeRepository, StepRepository stepRepository) {
         this.historyEntryRepository = historyEntryRepository;
         this.caseRepository = caseRepository;
+        this.caseTypeRepository = caseTypeRepository;
         this.stepRepository = stepRepository;
     }
 
@@ -35,6 +39,19 @@ public class HistoryEntryService {
                 .map(HistoryEntryResponse::from)
                 .toList();
 
+    }
+
+    public List<HistoryTimeResponse> findHistoryForCaseTypeWithId (Long caseTypeId) {
+
+        //throw 404 if caseType is non-existent
+        if (!caseTypeRepository.existsById(caseTypeId)) {
+            throw new CaseTypeNotFoundException(caseTypeId);
+        }
+
+        return historyEntryRepository.findAllByCaseEntityCaseTypeIdOrderByOccurredAtAsc(caseTypeId)
+                .stream()
+                .map(HistoryTimeResponse::from)
+                .toList();
     }
 
     //Listens to CaseService notifications
@@ -62,4 +79,5 @@ public class HistoryEntryService {
         );
         historyEntryRepository.save(entry);
     }
+
 }
