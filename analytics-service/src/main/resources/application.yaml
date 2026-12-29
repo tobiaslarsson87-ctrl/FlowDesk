@@ -1,2 +1,5 @@
 spring.application.name: analytics-service
 server.port: 8082
+services.case.url: ${CASE_SERVICE_URL:http://localhost:8081}
+# Local default only - must be the same as in flowdesk-ui and case-service
+flowdesk.jwt.secret: ${JWT_SECRET:local-dev-secret-at-least-32-characters}

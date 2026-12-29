@@ -5,7 +5,7 @@ import org.springframework.transaction.annotation.Transactional;
 import se.tobias.flowdesk.cases.casehandling.Case;
 import se.tobias.flowdesk.cases.casehandling.CaseNotFoundException;
 import se.tobias.flowdesk.cases.casehandling.CaseRepository;
-import se.tobias.flowdesk.cases.casehandling.StepNotFoundException;
+import se.tobias.flowdesk.cases.casetype.StepNotFoundException;
 import se.tobias.flowdesk.cases.casehandling.dto.AllowedTransitionResponse;
 import se.tobias.flowdesk.cases.casehandling.dto.CaseResponse;
 import se.tobias.flowdesk.cases.casetype.Step;

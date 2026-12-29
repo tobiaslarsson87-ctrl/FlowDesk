@@ -9,7 +9,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import se.tobias.flowdesk.cases.casehandling.Case;
 import se.tobias.flowdesk.cases.casehandling.CaseNotFoundException;
 import se.tobias.flowdesk.cases.casehandling.CaseRepository;
-import se.tobias.flowdesk.cases.casehandling.StepNotFoundException;
+import se.tobias.flowdesk.cases.casetype.StepNotFoundException;
 import se.tobias.flowdesk.cases.casehandling.dto.CaseResponse;
 import se.tobias.flowdesk.cases.casetype.CaseType;
 import se.tobias.flowdesk.cases.casetype.Step;
