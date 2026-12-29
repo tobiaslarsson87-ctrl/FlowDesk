@@ -13,9 +13,11 @@ import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import com.vaadin.flow.router.RouterLink;
 import com.vaadin.flow.spring.security.AuthenticationContext;
 import jakarta.annotation.security.PermitAll;
 import org.springframework.web.client.HttpClientErrorException;
+import se.tobias.flowdesk.ui.analytics.StepTimeView;
 import se.tobias.flowdesk.ui.auth.LoggedInUser;
 import se.tobias.flowdesk.ui.cases.dto.*;
 import java.time.ZoneId;
@@ -37,7 +39,9 @@ public class CaseListView extends VerticalLayout {
         Span userLabel = new Span("Logged in as " + user.username() + " (" + user.roleName() + ")");
         Button logoutButton = new Button("Log out", click -> authenticationContext.logout());
 
-        HorizontalLayout header = new HorizontalLayout(new H2("Cases"), userLabel, logoutButton);
+        RouterLink stepTimesLink = new RouterLink("Time per step", StepTimeView.class);
+
+        HorizontalLayout header = new HorizontalLayout(new H2("Cases"), userLabel, stepTimesLink, logoutButton);
         header.setAlignItems(Alignment.CENTER);
 
         // 1. Create the grid – "false" means: no automatic columns, we choose them

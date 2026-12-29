@@ -1,12 +1,9 @@
 package se.tobias.flowdesk.ui.cases;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
-import se.tobias.flowdesk.ui.auth.LoggedInUser;
-import se.tobias.flowdesk.ui.auth.TokenService;
+import se.tobias.flowdesk.ui.auth.JwtInterceptor;
 import se.tobias.flowdesk.ui.cases.dto.*;
 
 import java.util.List;
@@ -17,19 +14,11 @@ public class CaseClient {
     private final RestClient restClient;
 
     //builds rest client for correct path, defined in application.yaml
-    public CaseClient(@Value("${services.case.url}") String caseServiceUrl, TokenService tokenService) {
+    public CaseClient(@Value("${services.case.url}") String caseServiceUrl, JwtInterceptor jwtInterceptor) {
         RestClient.Builder builder = RestClient.builder();
         builder.baseUrl(caseServiceUrl);
 
-        // Runs before every call – sends a new short-lived JWT for the logged-in user
-        builder.requestInterceptor((request, body, execution) -> {
-            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-            LoggedInUser user = (LoggedInUser) authentication.getPrincipal();
-            String token = tokenService.createToken(user);
-
-            request.getHeaders().setBearerAuth(token);
-            return execution.execute(request, body);
-        });
+        builder.requestInterceptor(jwtInterceptor);
 
         this.restClient = builder.build();
     }
