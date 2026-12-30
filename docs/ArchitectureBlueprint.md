@@ -79,9 +79,9 @@ Every outgoing call has a timeout. Failures are caught where the call is made:
 ## Contracts (API v1)
 | Service | Main endpoints |
 |---|---|
-| case-service | `GET/POST /api/v1/cases`, `GET /api/v1/cases/{id}`, `GET/POST /api/v1/cases/{id}/transitions`, `GET /api/v1/cases/{id}/history`, `GET /api/v1/case-types` |
+| case-service | `GET/POST /api/v1/cases`, `GET /api/v1/cases/{id}`, `GET/POST /api/v1/cases/{id}/transitions`, `GET /api/v1/cases/{id}/history`, `GET /api/v1/case-types`, `GET /api/v1/history?caseTypeId=` |
 | user-service | `POST /api/v1/auth/verify`, `GET /api/v1/users/{username}` |
-| analytics-service | `/api/v1/estimates`, `/api/v1/dashboard` (planned) |
+| analytics-service | `GET /api/v1/step-times?caseTypeId=`; `/api/v1/estimates`, `/api/v1/dashboard` (planned) |
 | llm-service | `POST /api/v1/...` (role to be decided) |
 
 Breaking changes are introduced as `/api/v2` while `/v1` remains available.
