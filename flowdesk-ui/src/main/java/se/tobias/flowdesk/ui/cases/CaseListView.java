@@ -1,6 +1,8 @@
 package se.tobias.flowdesk.ui.cases;
 import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.combobox.ComboBox;
+import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.H2;
@@ -31,6 +33,8 @@ import java.util.Locale;
 @PageTitle("Cases | FlowDesk")      // text in the browser tab
 @PermitAll    // every logged-in user
 public class CaseListView extends VerticalLayout {
+    // Only decides if the button is shown – case-service enforces the rule (see CaseService.delete)
+    private static final int DELETE_CLEARANCE = 5;
 
     public CaseListView(CaseClient caseClient, AuthenticationContext authenticationContext) {
 
@@ -131,9 +135,17 @@ public class CaseListView extends VerticalLayout {
         // Buttons for the next allowed steps of the selected case
         HorizontalLayout transitionButtons = new HorizontalLayout();
 
+        // Delete button – hidden until a case is selected, and never shown below clearance 5
+        boolean mayDelete = user.clearanceLevel() >= DELETE_CLEARANCE;
+        Button deleteButton = new Button("Delete case");
+        deleteButton.addThemeVariants(ButtonVariant.ERROR);
+        deleteButton.setVisible(false);
+        deleteButton.addClickListener(click -> confirmDelete(grid.asSingleSelect().getValue(), grid, caseClient));
+
         grid.asSingleSelect().addValueChangeListener(event -> {
             CaseRep selected = event.getValue();
             transitionButtons.removeAll();                      // clear buttons from the previous selection
+            deleteButton.setVisible(mayDelete && selected != null);
 
             if (selected == null) {
                 historyGrid.setItems(List.of());
@@ -177,7 +189,47 @@ public class CaseListView extends VerticalLayout {
         });
 
         // 4. Add the heading and the grid to the page
-        add(header, form, grid, transitionButtons,  new H3("History"), historyGrid);
+        HorizontalLayout caseActions = new HorizontalLayout(transitionButtons, deleteButton);
+        add(header, form, grid, caseActions,  new H3("History"), historyGrid);
         setSizeFull();
+    }
+
+    // Asks first, since a deleted case cannot be restored
+    private void confirmDelete(CaseRep selected, Grid<CaseRep> grid, CaseClient caseClient) {
+        if (selected == null) {
+            return;
+        }
+
+        ConfirmDialog dialog = new ConfirmDialog();
+        dialog.setHeader("Delete case " + selected.id() + "?");
+        dialog.setText("\"" + selected.title() + "\" and its history will be deleted permanently.");
+        dialog.setCancelable(true);                      // adds a Cancel button
+        dialog.setConfirmText("Delete");
+        dialog.setConfirmButtonTheme("error primary");   // red button
+        dialog.addConfirmListener(event -> deleteCase(selected, grid, caseClient));
+        dialog.open();
+    }
+
+    private void deleteCase(CaseRep selected, Grid<CaseRep> grid, CaseClient caseClient) {
+        try {
+            caseClient.delete(selected.id());
+            Notification.show("Case " + selected.id() + " deleted", 3000, Notification.Position.TOP_CENTER);
+
+        } catch (HttpClientErrorException.Forbidden e) {
+            Notification.show("Your role is not allowed to delete cases", 5000, Notification.Position.TOP_CENTER);
+            return;
+
+        } catch (HttpClientErrorException.NotFound e) {
+            // Someone else deleted it first – continue, so it disappears from the list
+            Notification.show("The case was already deleted", 5000, Notification.Position.TOP_CENTER);
+
+        } catch (HttpClientErrorException e) {
+            Notification.show("Could not delete case: " + e.getStatusText(), 5000, Notification.Position.TOP_CENTER);
+            return;
+        }
+
+        // Deselecting also clears the history, the move buttons and the delete button
+        grid.deselectAll();
+        grid.setItems(caseClient.findAll(0, 50).content());
     }
 }

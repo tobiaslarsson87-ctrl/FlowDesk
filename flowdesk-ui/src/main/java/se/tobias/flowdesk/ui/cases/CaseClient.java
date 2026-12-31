@@ -75,4 +75,12 @@ public class CaseClient {
                 .body(CaseRep.class);
         return response;
     }
+
+    // Answers 204 without a body, so there is nothing to return
+    public void delete(Long caseId) {
+        restClient.delete()
+                .uri("/api/v1/cases/{id}", caseId)
+                .retrieve()
+                .toBodilessEntity();
+    }
 }
