@@ -70,4 +70,11 @@ public class CaseController {
         int clearance = ((Number) jwt.getClaim("clearance")).intValue();
         return transitionService.transition(id, request.toStepId(), clearance);
     }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable Long id, @AuthenticationPrincipal Jwt jwt) {
+        int clearance = ((Number) jwt.getClaim("clearance")).intValue();
+        caseService.delete(id, clearance);
+    }
 }

@@ -4,6 +4,7 @@ import org.springframework.stereotype.Service;
 import se.tobias.flowdesk.cases.casehandling.CaseNotFoundException;
 import se.tobias.flowdesk.cases.casehandling.CaseRepository;
 import se.tobias.flowdesk.cases.casehandling.event.EventCaseCreated;
+import se.tobias.flowdesk.cases.casehandling.event.EventCaseDeleted;
 import se.tobias.flowdesk.cases.casetype.CaseTypeNotFoundException;
 import se.tobias.flowdesk.cases.casetype.CaseTypeRepository;
 import se.tobias.flowdesk.cases.casetype.StepRepository;
@@ -54,6 +55,8 @@ public class HistoryEntryService {
                 .toList();
     }
 
+
+
     //Listens to CaseService notifications
     @EventListener
     public void onCaseCreated(EventCaseCreated event) {
@@ -80,4 +83,9 @@ public class HistoryEntryService {
         historyEntryRepository.save(entry);
     }
 
+    //Listens to CaseService notifications
+    @EventListener
+    public void onCaseDeleted(EventCaseDeleted event) {
+        historyEntryRepository.deleteAllByCaseEntityId(event.caseEntity().getId());
+    }
 }

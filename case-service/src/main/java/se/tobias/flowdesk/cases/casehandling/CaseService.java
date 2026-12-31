@@ -7,7 +7,9 @@ import org.springframework.transaction.annotation.Transactional;
 import se.tobias.flowdesk.cases.casehandling.dto.CaseResponse;
 import se.tobias.flowdesk.cases.casehandling.dto.CreateCaseRequest;
 import se.tobias.flowdesk.cases.casehandling.event.EventCaseCreated;
+import se.tobias.flowdesk.cases.casehandling.event.EventCaseDeleted;
 import se.tobias.flowdesk.cases.casetype.*;
+import se.tobias.flowdesk.cases.workflow.InsufficientClearanceException;
 
 @Service
 public class CaseService {
@@ -15,6 +17,8 @@ public class CaseService {
     private final CaseTypeRepository caseTypeRepository;
     private final StepRepository stepRepository;
     private final ApplicationEventPublisher eventPublisher;
+
+    private static final int DELETE_CLEARANCE = 5;
 
     public CaseService(CaseRepository caseRepository, CaseTypeRepository caseTypeRepository, StepRepository stepRepository, ApplicationEventPublisher eventPublisher) {
         this.caseRepository = caseRepository;
@@ -59,5 +63,21 @@ public class CaseService {
         CaseResponse response = CaseResponse.from(managed);
 
         return response;
+    }
+
+    @Transactional
+    public void delete(Long id, int clearance) {
+
+        if (clearance < DELETE_CLEARANCE) {
+            throw new InsufficientClearanceException(clearance, DELETE_CLEARANCE);
+        }
+
+        Case caseEntity = caseRepository.findById(id)
+                .orElseThrow(() -> new CaseNotFoundException(id));
+
+        //notification
+        eventPublisher.publishEvent(new EventCaseDeleted(caseEntity));
+
+        caseRepository.delete(caseEntity);
     }
 }

@@ -5,4 +5,5 @@ import java.util.List;
 public interface HistoryEntryRepository extends JpaRepository<HistoryEntry, Long> {
     List<HistoryEntry> findAllByCaseEntityIdOrderByOccurredAtAsc(Long caseId);
     List<HistoryEntry> findAllByCaseEntityCaseTypeIdOrderByOccurredAtAsc (Long id);
+    void deleteAllByCaseEntityId(Long caseId);
 }
